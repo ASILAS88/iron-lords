@@ -13,6 +13,8 @@ out.save('../t.webp',quality=84)
 cells=[None]*35
 for i,im in enumerate(grid(L,5,1)):cells[i]=fit(im)
 cells[0]=fit(Image.open('art/king.jpg'))      # король в короне
+# хинты нарисованы заново: hints.jpg, 2 в ряд, Арвент (17) и Вилен (18)
+HN=grid(Image.open('art/hints.jpg'),2,1) if os.path.exists('art/hints.jpg') else []
 heads=[(596,520,936,860),(130,30,390,290),(640,65,880,305),(110,535,340,765)]   # знатный, копейщик, лучник, всадник
 for i in range(30):
     f='art/ragvars%d.jpg'%(i//10+1)
@@ -21,6 +23,7 @@ for i in range(30):
     if k%2:im=ImageOps.mirror(im)
     im=ImageEnhance.Color(im).enhance((1,.55,1.25,.8)[k%4]);im=ImageEnhance.Brightness(im).enhance((1,1.12,.86)[k%3])
     r,g,b=im.split();w=(1,.93,1.06,.97)[(k+i)%4];im=Image.merge('RGB',(r.point(lambda v:min(255,v*w)),g,b.point(lambda v:min(255,v/w))));cells[5+i]=fit(im)
+for i,im in enumerate(HN):cells[17+i]=fit(im)
 S=Image.new('RGB',(7*N,5*N));os.makedirs('../faces',exist_ok=True)
 for i,c in enumerate(cells):c.save(f'../faces/{i}.webp',quality=82);S.paste(c.resize((N,N),Image.LANCZOS),(i%7*N,i//7*N))
 S.save('../rag.webp',quality=82)
