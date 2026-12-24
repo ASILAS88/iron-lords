@@ -1,4 +1,4 @@
-# случайный игрок: жмёт всё подряд и следит, чтобы партия не портилась. python3 src/monkey.py [зерно] [секунд] [1: без движения]. TALE=1: сюжетная партия
+# случайный игрок: жмёт всё подряд и следит, чтобы партия не портилась. python3 src/monkey.py [зерно] [секунд] [1: без движения]. TALE=1: сюжетная партия, вместе с обучением
 from playwright.sync_api import sync_playwright as P
 import sys,os
 seed,sec,still=[int(v) for v in (sys.argv[1:]+['1','60','1'][len(sys.argv)-1:])]

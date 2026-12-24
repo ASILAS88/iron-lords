@@ -1,4 +1,4 @@
-# первые шаги, кольца шанса, партия файлом, второй запуск без сети: сервер на порту 8123
+# город, захват, кольца шанса, партия файлом, второй запуск без сети: сервер на порту 8123
 from playwright.sync_api import sync_playwright as P
 import os
 with P() as p:
@@ -11,15 +11,19 @@ with P() as p:
             if E('!!document.querySelector("#ok")&&!document.querySelector("#card").hidden'):g.click('#ok')
             elif E('!__a.busy()'):return
         raise SystemExit(f'завис {er}')
-    hint=lambda:E('document.querySelector("#guide").hidden?"":document.querySelector("#guide").innerText.trim()');glow=lambda i:E(f'document.querySelector("{i}").classList.contains("glow")')
-    print(hint());assert 'город' in hint() and glow('#tw');shot()
-    g.click('#tw');g.click('[data-tab=w]');g.click('[data-t=sp]');assert glow('[data-tab=f]');shot();g.click('[data-tab=f]');g.click('[data-m=helm]');g.click('#town .x');print(hint());assert 'копи' in hint()
-    q=E('(()=>{const p=__a.W().P.b1,[a,b]=__a.S2(p[0],p[1]);__a.set(a,b+300,.5);return[a,b]})()');shot(1500);E('q=>__a.click(...q)',q);g.wait_for_timeout(300);E('q=>__a.click(...q)',q);wait();print(hint());assert 'флаж' in hint()
-    g.click('#k1');assert E('__a.own.b1')=='yolt';print(hint());assert glow('#end');shot();g.click('#card .x');g.click('#end');wait();print(hint());assert 'Кольцо' in hint()
-    # кольца шанса и конец подсказок
+    hint=lambda:E('document.querySelector("#guide").hidden?"":document.querySelector("#guide").innerText.trim()')
+    # без сюжета обучения и подсказок нет; на вкладках ромбики там, где есть дело
+    assert hint()=='' and E('document.querySelector("#coach").hidden');shot();g.click('#tw');mark=lambda t:E(f'!!document.querySelector("[data-tab={t}] s")');assert mark('b') and mark('f');g.click('[data-b=br]');assert not mark('b')
+    g.click('[data-tab=w]');g.click('[data-t=sp]');g.click('[data-tab=f]');shot();g.click('[data-m=helm]');assert not mark('f')
+    # крестик города под рукой и внизу страницы, вкладка не прыгает
+    g.click('[data-tab=w]');E('document.querySelector("#town").scrollTop=700');g.wait_for_timeout(200);y=E('document.querySelector("[data-tab=w]").getBoundingClientRect().top');shot(200);g.click('[data-tab=b]');assert abs(E('document.querySelector("[data-tab=b]").getBoundingClientRect().top')-y)<60 or E('document.querySelector("#town").scrollHeight<=innerHeight+260');g.click('[data-tab=w]');E('document.querySelector("#town").scrollTop=700');g.wait_for_timeout(200);r=E('(()=>{const r=document.querySelector("#town>.x").getBoundingClientRect();return[r.left+22,r.top+22]})()');assert 0<r[1]<60;g.mouse.click(*r);assert E('document.querySelector("#town").hidden')
+    q=E('(()=>{const p=__a.W().P.b1,[a,b]=__a.S2(p[0],p[1]);__a.set(a,b+300,.5);return[a,b]})()');shot(1500);E('q=>__a.click(...q)',q);g.wait_for_timeout(300);E('q=>__a.click(...q)',q);wait()
+    # захват закрывает окно сам и говорит, что получено
+    g.click('#k1');assert E('__a.own.b1')=='yolt' and E('document.querySelector("#card").hidden') and '+2' in E('document.querySelector("#tip").innerText');shot();g.click('#end');wait()
+    # кольца шанса и одна подсказка о них
     E('(()=>{const u=__a.sel(),L=__a.units.filter(e=>e.lord!=="yolt").slice(0,3);L.forEach((e,i)=>{[e.x,e.z]=__a.free(u.x+5,u.z+3*i);const k=[4,11,30][i];e.men={sp:k,ar:k,cv:k>>1};e.rag=[]});__a.hud();__a.set(...__a.S2(u.x+2,u.z+3),.5)})()');shot(1500)
     print('кольца',E('__a.risk()'));assert set(E('__a.risk()'))>={'#a9cf63','#e2573c'}
-    E('__a.meet(__a.units.find(e=>e.lord!=="yolt"))');assert hint()=='' and not E('"tut" in __a.S()');g.click('#card .x')
+    print(hint());assert 'Круг' in hint();E('__a.meet(__a.units.find(e=>e.lord!=="yolt"))');g.click('#card .x');E('__a.hud()');assert hint()=='' and E('localStorage["ironlords-ring"]')=='1'
     # файл: сохранить, сыграть месяц, вернуть; чужой файл не ломает партию
     snap=lambda:E('JSON.stringify([__a.S().turn,__a.own,__a.S().T,__a.units.map(u=>[u.n,u.men,u.x,u.z])])');a=snap();g.click('#sea');shot()
     with g.expect_download() as d:g.click('#fo')
