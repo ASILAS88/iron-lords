@@ -12,6 +12,7 @@ for i,(q,b) in enumerate(((0,(60,20,480,440)),(1,(40,40,480,480)),(2,(20,20,480,
 out.save('../t.webp',quality=84)
 cells=[None]*35
 for i,im in enumerate(grid(L,5,1)):cells[i]=fit(im)
+cells[0]=fit(Image.open('art/king.jpg'))      # король в короне
 heads=[(596,520,936,860),(130,30,390,290),(640,65,880,305),(110,535,340,765)]   # знатный, копейщик, лучник, всадник
 for i in range(30):
     f='art/ragvars%d.jpg'%(i//10+1)
