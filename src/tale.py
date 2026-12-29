@@ -5,7 +5,7 @@ W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (390,844)
 with P() as p:
     b=p.chromium.launch();c=b.new_context(viewport={'width':W,'height':H},device_scale_factor=1.5,service_workers='block');g=c.new_page();er=[];n=[0]
     g.on('pageerror',lambda e:er.append((e.stack or str(e))[:400]));g.route('**/fonts.g*/**',lambda r:r.abort());U='http://localhost:8123/index.html';E=g.evaluate
-    g.add_init_script("try{localStorage['ironlords-taught']='1';localStorage['ironlords-ring']='1'}catch(e){}")
+    g.add_init_script("try{localStorage['ironlords-school']='1';localStorage['ironlords-ring']='1'}catch(e){}")
     def load():g.goto(U);g.wait_for_timeout(300);g.wait_for_function('!document.getElementById("load")||!!document.getElementById("s1")',timeout=90000)
     def shot(t=700):g.wait_for_timeout(t);g.screenshot(path=f'/tmp/s{n[0]}.png');n[0]+=1
     T=lambda s:E(f'document.querySelector("{s}").hidden?"":document.querySelector("{s}").innerText.replace(/\\n+/g," / ")')
