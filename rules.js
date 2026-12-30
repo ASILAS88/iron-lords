@@ -3,20 +3,20 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./battle.js'), require('./ragvars.js'));
 const RU = {
   /* доход за месяц */
-  castle: { go: 5, br: 1, ho: 1 }, more: { khon: 7, montan: 10, berm: 3, veon: -2, yolt: 2 },   // Хонстан самый большой, Монтан живёт с дорог. Подобрано прогоном sim.js, чтобы дома были равны
+  castle: { go: 5, br: 1, ho: 1 }, more: { khon: 6, montan: 10, berm: 4, veon: 0, yolt: 2 },   // Хонстан самый большой, Монтан живёт с дорог. Подобрано прогоном sim.js, чтобы дома были равны
   gift: ['b2', 'h2'],   // у Монтана, зажатого со всех сторон, копь и табун свои с начала
   /* ополчение: горожане на стенах, числом по величине города; увести его нельзя, растёт на 3 в месяц */
-  town: { khon: 38, yolt: 34, berm: 34, montan: 42, veon: 30 }, grow: 3,
+  town: { khon: 38, yolt: 34, berm: 34, montan: 42, veon: 32 }, grow: 3,
   inc: { v: ['go', 2], b: ['br', 2], h: ['ho', 1] }, ore: 1, hold: 14, // hold: сколько хода уходит, чтобы занять место
   /* жалованье: 1 золото на 10 человек, и чем больше войско, тем дороже его прокормить: 40 человек 5 золота, 80 человек 12 */
   wage: n => n / 10 + (n / 40) ** 2, desert: .1,
-  hire: { sp: { br: 3, go: 2 }, ar: { go: 4, br: 1 }, cv: { ho: 3, br: 1, go: 2 } }, n: 5, up: 10, cmd: 4, rag: 6, heal: 6,
+  hire: { sp: { br: 3, go: 2 }, ar: { go: 4, br: 1 }, cv: { ho: 4, br: 1, go: 2 } }, n: 5, up: 10, cmd: 4, rag: 6, heal: 6,
   item: { helm: 1, chest: 3, legs: 2, sword: 2, axe: 2, spear: 1, arr: 1 }, melt: .7,
   /* Сооружения города. Стены три уровня, остальные два; в одном городе одна стройка в месяц.
      Три двора прибавляют процент к тому, что даёт сам город и его округа. Прибавки не складываются между городами */
   build: {
-    wall: [{ go: 14, br: 10 }, { go: 22, br: 18 }, { go: 30, br: 26, ag: 2 }],
-    go: [{ br: 14, ho: 5 }, { br: 22, ho: 10 }], br: [{ go: 8, ho: 3 }, { go: 14, ho: 6 }], ho: [{ go: 8, br: 4 }, { go: 14, br: 8 }]
+    wall: [{ go: 14, br: 10 }, { go: 22, br: 22 }, { go: 32, br: 38, ag: 4 }],
+    go: [{ br: 14, ho: 5 }, { br: 24, ho: 16 }], br: [{ go: 8, ho: 3 }, { go: 16, ho: 12 }], ho: [{ go: 8, br: 4 }, { go: 16, br: 10 }]
   },
   gain: { go: [0, .15, .3], br: [0, .4, .8], ho: [0, .4, .8] },
   /* опыт: командиру больше, рагвару в строю чуть меньше; за поражение по единице. До следующего уровня нужно 2 × уровень + 2 */
@@ -34,7 +34,8 @@ const ragvar = (i, gear = gear0(), w = ['sword', 0], lvl = 1, xp = 0) => ({ i, n
 /* ---- сюжет ----
    S.tale есть только в сюжетной партии: {s: 1 до присяги Монтана, 2 после; war: {пара домов: до какого хода воюют}, truce: {пара: до какого хода мир точно держится}, seen: показанные сцены}.
    Партии без S.tale играются по прежним правилам: пять домов, каждый за себя */
-const TALE = { grace: 6, war: .1, long: [6, 7], truce: 4, hate: .9, far: 4, tired: 10 };   // grace: сколько ходов феодалы не трогают короля до присяги; war: шанс войны между двумя феодалами в месяц; long: сколько месяцев она идёт (от и разброс); hate: насколько король желанная цель против обычной, far: на сколько месяцев пути за ним ходят. Подобрано прогоном: при 1,1 корона гибнет вдвое чаще; tired: на сколько короче ход у войска без замка, чтобы его можно было догнать
+const TALE = { grace: 6, war: .1, long: [6, 7], truce: 4, hate: 1.1, place: .65, siege: 10, far: 4, tired: 10 };   // place: насколько охотно берут у короля сёла и копи (на города действует hate); siege: с какого хода феодалы идут на города короны; grace: сколько ходов феодалы не трогают короля до присяги; war: шанс войны между двумя феодалами в месяц; long: сколько месяцев она идёт (от и разброс); hate: насколько король желанная цель против обычной, far: на сколько месяцев пути за ним ходят. Подобрано прогоном: при 1,1 корона гибнет вдвое чаще; tired: на сколько короче ход у войска без замка, чтобы его можно было догнать
+const early = (S, h, o) => !!S.tale && o === 'yolt' && S.turn < TALE.siege && !S.T[h].sore.yolt;
 const REBELS = ['khon', 'berm', 'veon'], pair = (a, b) => a < b ? a + '+' + b : b + '+' + a;
 /* дом a не нападает на дом b */
 function calm(S, a, b) {
@@ -222,7 +223,7 @@ function fall(S, W, u, c, o, spoil) {
   for (const x of U) worn(x).concat(x.bag).forEach(k => spoil(tw, u.bag, k, .5, .8));
   if (S.tale && h !== 'yolt') {   // кто был в городе, погиб; кто был в поле, остаётся без дома
     o.last = h; for (const k of ['ag', 'go', 'br', 'ho']) { const n = t[k] >> 1; tw[k] += n; t[k] -= n; } S.carts = S.carts.filter(x => x.h !== h); for (const k in S.own) if (S.own[k] === h) S.own[k] = null;
-    for (const x of U) slay(S, x, o); for (const x of forces(S, h)) x.wild = 1; if (!t.dead && !forces(S, h).length) { t.dead = true; S.fallen.push(h); o.out = h; } return;
+    for (const x of U) slay(S, x, o); for (const x of forces(S, h)) { x.wild = 1; x.mv = Math.min(x.mv, maxMove(x)); } if (!t.dead && !forces(S, h).length) { t.dead = true; S.fallen.push(h); o.out = h; } return;
   }
   o.out = h; t.dead = true; S.fallen.push(h);
   for (const x of S.units) if (x.lord === h) wounded(S, [x, ...x.rag]);   // люди павшего дома через полгода пойдут служить другим
@@ -284,7 +285,7 @@ function world(J) {
 const MIND = {
   /* любимое войско и храбрость: при каком шансе (в %) дом готов напасть */
   yolt: { like: { sp: .36, ar: .42, cv: .22 }, dare: 62 }, montan: { like: { sp: .34, ar: .44, cv: .22 }, dare: 60 },
-  khon: { like: { sp: .27, ar: .25, cv: .48 }, dare: 57 }, berm: { like: { sp: .36, ar: .34, cv: .3 }, dare: 65 }, veon: { like: { sp: .5, ar: .28, cv: .22 }, dare: 61 }
+  khon: { like: { sp: .27, ar: .25, cv: .48 }, dare: 61 }, berm: { like: { sp: .36, ar: .34, cv: .3 }, dare: 65 }, veon: { like: { sp: .5, ar: .28, cv: .22 }, dare: 61 }
 };
 const GNEAR = .45, SIEGE = 40, WEAK = .15, DAN = .7, SPLIT = 48, GAIN = 1.1, NEAR = 1.5, EDGE = 5;   // доля гарнизона, цена замка, насколько щадят слабых, осторожность, размер войска для второго командира, цена разгрома врага, во сколько раз охотнее бьют того, кто рядом, и насколько тогда ниже порог шанса; то же для замка в пределах месяца
 /* доля войска, которую теряет победитель при шансе P: измерено прогоном боёв */
@@ -323,6 +324,24 @@ function household(S, W, h, foe) {
     if (k) forge(S, f, k); else if (!want.length && full && t.ag < 2) melt(S, f, full, 0);
   }
 }
+/* Поход на город. Дом прикидывает, взял бы он чей-нибудь замок всеми силами сразу. Если да, командиры съезжаются домой, отдают людей одному, и он идёт на приступ.
+   FIST.push: насколько поход важнее сёл и копей, call: насколько важен общий сбор, all: доля людей у ведущего, far: за сколько месяцев пути идти, guard: доля обычного гарнизона, что остаётся дома */
+const FIST = { push: 34, call: 26, all: .9, far: 3, guard: .5 };
+/* войско дома, если собрать всех под одного командира */
+function fist(S, W, h) {
+  const L = forces(S, h).sort((a, b) => b.lvl + metal(b) / 6 - a.lvl - metal(a) / 6), a = L[0]; if (!a) return null; const f = force(S, W, a);
+  f.men = Object.fromEntries(KIN.map(k => [k, Math.round((L.reduce((n, u) => n + u.men[k], 0) + castles(S, h).reduce((n, c) => n + S.gar[c].men[k], 0) * .6) * FIST.all)]));
+  f.rag = L.flatMap((u, i) => i ? [u, ...u.rag] : u.rag).sort((x, y) => y.lvl + metal(y) / 6 - x.lvl - metal(x) / 6).slice(0, RU.rag); return f;
+}
+/* куда идти: [замок, свой замок для сбора]. Начатый поход не бросают из-за мелочи. Партии без сюжета идут по-старому, без походов */
+function warpath(S, W, h) {
+  if (!S.tale || stray(S, h) || !castles(S, h).length) return null; const f = fist(S, W, h), was = S.T[h].aim?.[0]; if (!f || men(f) < 20) return null; let best = null, bv = 0;
+  for (const c of HOUSES) { const o = S.own[c]; if (o === h || calm(S, h, o) || early(S, h, o)) continue; const q = siegeOf(S, W, c); if (q && q.by !== h) continue;
+    const from = castles(S, h).sort((a, b) => W.dist(c, W.D[a]) - W.dist(c, W.D[b]))[0], n = Math.ceil(W.dist(c, W.D[from]) / RU.mv); if (n > FIST.far) continue;
+    const p = odds(f, keepers(S, W, c), 60); if (p < MIND[h].dare - (c === was ? 12 : 0)) continue;
+    const v = p * (S.tale && o === 'yolt' ? TALE.hate : 1) * (1 + (S.T[o].sore[h] ? .1 : 0) + (S.T[h].sore[o] || 0) * .08 + (c === was ? .5 : 0)) / n ** .5; if (v > bv) { bv = v; best = [c, from]; } }
+  return best;
+}
 /* в замке: люди, рагвары, второй командир */
 function muster(S, W, h, u, foe) {
   const t = S.T[h], c = homeAt(S, W, u), G = S.gar[c]; let all = crew(S, h), cap = keep(S, h), k, did = 0; if (siegeOf(S, W, c)) return 0;
@@ -334,12 +353,12 @@ function muster(S, W, h, u, foe) {
   let v = mate;
   if (!v && us.length < 3 && men(u) >= SPLIT * us.length && u.rag.length > 2 && t.go >= RU.up + 4) v = promote(S, W, u, u.rag.reduce((b, r, i) => worn(r).length + r.lvl > worn(u.rag[b]).length + u.rag[b].lvl ? i : b, 0));
   if (v) { /* у главного две трети людей; ослабевшие сливаются в один кулак */
-    const [a, b] = men(u) + metal(u) >= men(v) + metal(v) ? [u, v] : [v, u], s = men(a) + men(b) < SPLIT - 6 ? 1 : .62;
+    const [a, b] = men(u) + metal(u) >= men(v) + metal(v) ? [u, v] : [v, u], s = t.aim?.[1] === c ? FIST.all : men(a) + men(b) < SPLIT - 6 ? 1 : .62;
     for (const k of KIN) { const n = a.men[k] + b.men[k]; a.men[k] = Math.round(n * s); b.men[k] = n - a.men[k]; }
     const R = [...a.rag, ...b.rag]; b.rag = R.splice(Math.ceil(R.length * s)); a.rag = R; while (a.rag.length > RU.rag) b.rag.push(a.rag.pop());
   }
   /* гарнизон тем больше, чем ближе чужое войско; внутрь идут копейщики и лучники */
-  const near = S.units.some(e => e.lord !== h && !calm(S, e.lord, h) && men(e) > 15 && W.dist(c, [e.x, e.z]) < 50); let g = Math.min(30, Math.round(men(u) * (near ? GNEAR : GNEAR * .6)));
+  const near = S.units.some(e => e.lord !== h && !calm(S, e.lord, h) && men(e) > 15 && W.dist(c, [e.x, e.z]) < 50); let g = Math.min(30, Math.round(men(u) * (near ? GNEAR : GNEAR * .6) * (t.aim ? FIST.guard : 1)));
   for (const k of ['ar', 'sp', 'ar', 'sp', 'ar', 'cv']) { const n = Math.min(u.men[k] >> 1, Math.ceil(g / 2)); u.men[k] -= n; G.men[k] += n; g -= n; if (g <= 0) break; }
   return did;
 }
@@ -358,11 +377,13 @@ function choose(S, W, u, busy) {
   const hate = o => S.tale && o === 'yolt', lone = stray(S, h), dare = Math.max(lone ? 45 : 50, M.dare - t.idle * 1.5 - (lone ? 8 : 0)), H = base(S, W, h, [u.x, u.z]), inn = homeAt(S, W, u), here = danger(S, W, u, me, inn, memo), mySiege = HOUSES.find(c => siegeOf(S, W, c)?.by === h && Math.hypot(u.x - W.D[c][0], u.z - W.D[c][1]) < 6);
   const low = (k, n) => t[k] < n && t.go + t.br + t.ho > 40 ? 1.6 : 1, short = { v: low('go', 10), b: low('br', 8), h: low('ho', 6) };   // чего в казне нет, когда остального вдоволь, то и ищут
   opt.push({ v: (mySiege ? 45 : 0) - here, do: 'stay' });
+  /* хватит ли этого войска на задуманный город без остальных */
+  const fit = u => t.aim && storm(S, W, u, t.aim[0], 60) >= dare;
   /* домой: набор и укрытие */
-  for (const c of castles(S, h)) { const d = W.dist(c, [u.x, u.z]); if (at(W, u, c) || c !== H && !S.siege[c]) continue;
+  for (const c of castles(S, h)) { const d = W.dist(c, [u.x, u.z]); const call = t.aim?.[1] === c && forces(S, h).length > 1 && !mySiege; if (at(W, u, c) || c !== H && !S.siege[c] && !call) continue;
     const n = S.siege[c] ? 0 : Math.min(keep(S, h) - crew(S, h), t.go / 2.6 * 5, (t.br + t.ho) / 3 * 5), foes = S.units.filter(e => e.lord !== h && !calm(S, e.lord, h) && W.dist(c, [e.x, e.z]) < 60), big = Math.max(0, ...foes.map(men)), hunger = Math.min(2.5, Math.max(.7, (big + 8) / (men(u) + 8)));
     const alarm = S.siege[c] ? 45 : foes.some(e => W.dist(c, [e.x, e.z]) < 32 && men(e) > (men(S.gar[c]) + S.gar[c].mil) * 1.3) ? 14 : 0;   // замок в беде: свои спешат на помощь
-    opt.push({ v: (Math.max(0, n) * 1.1 * hunger + Math.max(0, 24 - men(u)) * (n > 4 ? 1.3 : .4) + alarm + (t.ag >= 1 && u.rag.length < men(u) / 8 ? 4 : 0) + Math.min(3, S.gar[c].store.length) * 4 + 1) / months(d) ** .7 - danger(S, W, u, W.site(c), c, memo) * (months(d) === 1 ? 1 : .5), do: 'home', k: c, f: W.site(c) }); }
+    opt.push({ v: (Math.max(0, n) * 1.1 * hunger + Math.max(0, 24 - men(u)) * (n > 4 ? 1.3 : .4) + alarm + (t.ag >= 1 && u.rag.length < men(u) / 8 ? 4 : 0) + Math.min(3, S.gar[c].store.length) * 4 + (call && !fit(u) ? FIST.call : 0) + 1) / months(d) ** .7 - danger(S, W, u, W.site(c), c, memo) * (months(d) === 1 ? 1 : .5), do: 'home', k: c, f: W.site(c) }); }
   /* без замка: кружит от места к месту, подальше от тех, кто сильнее */
   if (lone) for (const k in S.own) if (k.length < 4) { const f = W.site(k), d = f.d[W.cell(u.x, u.z)]; if (d > 4 && d <= mv) opt.push({ v: 1 + 6 * (1 - Math.min(1, W.dist(h, W.D[k]) / 120)) - danger(S, W, u, f, false, memo), do: 'roam', f }); }
   /* места */
@@ -370,17 +391,17 @@ function choose(S, W, u, busy) {
     const o = S.own[k]; if (o === h || k.length > 3 || busy.has(k) || calm(S, h, o)) continue; const f = W.site(k), d = f.d[W.cell(u.x, u.z)]; if (d > maxMove(u) * (hate(o) ? TALE.far : 3)) continue;
     const g = guard(S, W, k, h); if (g) continue; const mine = Object.keys(S.own).filter(q => q[0] === k[0] && S.own[q] === h).length;
     let v = VAL[k[0]] * (mine ? k[0] === 'f' ? .6 : 1 : 1.5) ; { const a = W.dist(H, W.D[k]), b = Math.min(200, ...HOUSES.filter(q => o ? S.own[q] === o : S.own[q] !== h).map(q => W.dist(q, W.D[k]))); v *= .25 + 1.5 * b / (a + b); }  // своё ближнее удержать легче, чем чужое дальнее
-    v *= short[k[0]] || 1; if (o) { v *= 1.15 + .12 * (t.sore[o] || 0) + Math.max(-WEAK, strong(o) - 1) * .9; const e = forces(S, o).sort((a, b) => men(b) - men(a))[0]; if (e && !(t.sore[o] > 1) && men(e) > men(u) * 1.3) v *= .55; if (hate(o)) v *= TALE.hate; }
+    v *= short[k[0]] || 1; if (o) { v *= 1.15 + .12 * (t.sore[o] || 0) + Math.max(-WEAK, strong(o) - 1) * .9; const e = forces(S, o).sort((a, b) => men(b) - men(a))[0]; if (e && !(t.sore[o] > 1) && men(e) > men(u) * 1.3) v *= .55; if (hate(o)) v *= TALE.place; }
     const n = months(d); opt.push({ v: v / n ** .9 - danger(S, W, u, f, false, memo) * (n === 1 ? 1 : .6), do: 'take', k, f });
   }
   /* чужой обоз в пределах месяца */
   if (men(u) >= 6) for (const c of S.carts) { if (c.h === h || busy.has(c.id) || calm(S, h, c.h) || escort(S, c)) continue; const d = me.d[W.cell(c.x, c.z)]; if (d > mv) continue; const f = W.near(c.x, c.z); opt.push({ v: c.n * 17 + (t.sore[c.h] || 0) - danger(S, W, u, f, null, memo) - 4, do: 'rob', c, f }); }
   /* замки: два приступа в разные месяцы, нужны и шанс, и запас сил */
   if (men(u) >= (lone ? 10 : 16)) for (const c of HOUSES) {
-    const o = S.own[c]; if (o === h || busy.has(c) || calm(S, h, o)) continue; const f = W.site(c), d = f.d[W.cell(u.x, u.z)], n = months(d), H8 = hate(o); if (n > (H8 ? TALE.far : 3)) continue; const q = siegeOf(S, W, c), mine = q && q.by === h; if (q && (!mine || q.turn === S.turn)) continue;
+    const o = S.own[c]; if (o === h || busy.has(c) || calm(S, h, o) || early(S, h, o)) continue; const f = W.site(c), d = f.d[W.cell(u.x, u.z)], n = months(d), H8 = hate(o); if (n > (H8 ? TALE.far : 3)) continue; const q = siegeOf(S, W, c), mine = q && q.by === h; if (q && (!mine || q.turn === S.turn)) continue;
     const p = storm(S, W, u, c, 60); if (p < (mine ? dare - 10 : dare) - (n === 1 ? EDGE : 0)) continue; const P = p / 100, D = keepers(S, W, c), lw = toll(P);
     const near = S.units.some(e => e.lord === o && !at(W, e, c) && men(e) > men(u) * .7 && W.dist(c, [e.x, e.z]) < 40);   // хозяин рядом и ударит в спину
-    let v = P * (H8 ? TALE.hate : 1) * (SIEGE + worth(D) * .4 + (castles(S, o).length === 1 ? 20 : 0) + (t.sore[o] || 0) * 3 + Math.max(-WEAK, strong(o) - 1) * 25) * (mine ? 1.5 : 1) - P * lw * worth(u) * .7 - (1 - P) * (.6 * worth(u) + metal(u) * .2) - (near ? 25 : 0) + t.idle * 1.5 + (lone ? c === h ? 40 : 20 : 0);
+    let v = P * (H8 ? TALE.hate : 1) * (SIEGE + worth(D) * .4 + (castles(S, o).length === 1 ? 20 : 0) + (t.sore[o] || 0) * 3 + Math.max(-WEAK, strong(o) - 1) * 25) * (mine ? 1.5 : 1) - P * lw * worth(u) * .7 - (1 - P) * (.6 * worth(u) + metal(u) * .2) - (near ? 25 : 0) + t.idle * 1.5 + (lone ? c === h ? 40 : 20 : 0) + (t.aim?.[0] === c ? FIST.push : 0);
     opt.push({ v: v * (n === 1 && v > 0 ? NEAR : 1) / n ** .8, do: 'storm', k: c, f });
   }
   /* нападения: сперва шанс, потом цена победы и поражения, потом кто добьёт после боя */
@@ -399,7 +420,7 @@ function choose(S, W, u, busy) {
 function* aiMonth(S, W, h) {
   const t = S.T[h], busy = new Set(); let gained = 0; if (t.dead || h === 'montan' && S.tale?.s === 1) return;   // Монтан ждёт короля
   const foeOf = () => S.units.filter(e => e.lord !== h && !calm(S, h, e.lord) && men(e) > 5).sort((a, b) => W.dist(base(S, W, h, W.D[h]), [a.x, a.z]) - 6 * (t.sore[a.lord] || 0) - W.dist(base(S, W, h, W.D[h]), [b.x, b.z]) + 6 * (t.sore[b.lord] || 0))[0];
-  household(S, W, h, foeOf());
+  t.aim = warpath(S, W, h); household(S, W, h, foeOf());
   for (const u of forces(S, h).sort((a, b) => men(b) - men(a))) {
     if (!S.units.includes(u)) continue; if (homeAt(S, W, u)) muster(S, W, h, u, foeOf());
     for (let i = 0; i < 6; i++) {

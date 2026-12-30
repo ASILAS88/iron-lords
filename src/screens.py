@@ -36,6 +36,7 @@ with P() as p:
     g.click('[data-s="0"]');assert E('__a.sel().bag.join()')=='helm';g.click('[data-y="0"]');assert E('__a.S().gar.yolt.store.length')==1;g.click('#ts');shot();g.click('#inv [data-r="1"]');g.click('#inv [data-j="0"]');assert E('__a.sel().rag[1].gear.helm')==1;E('document.querySelector("#inv").scrollTop=700');shot();g.click('#inv [data-s=helm]');assert E('__a.sel().bag.join()')=='helm';g.click('#inv .x');assert vis('#town');shut()
     # карта
     g.click('#mp');shot(900);assert vis('#atl');g.click('.pm[data-k=montan]');shot();g.click('.pm[data-k=f1]');shot(200);g.click('#a2');shot(300);assert vis('#card') and not vis('#atl');shut();g.click('#mp');g.click('.pm[data-k=m7]');g.click('#a5');g.wait_for_timeout(600);assert E('__a.P().length')>3;shot()
+    shut()   # на копи m7 может стоять чужое войско, тогда открыто его окно
     g.click('#mp');g.click('.pm[data-k=yolt]');g.click('#a1');assert vis('#town') and not vis('#atl');g.keyboard.press('Escape');assert not vis('#town')
     # осаждённый город и два города
     E('(()=>{const S=__a.S(),e=S.units.find(u=>u.lord==="khon"),d=__a.W().D.yolt;[e.x,e.z]=__a.free(d[0],d[1]);S.siege.yolt={by:"khon",turn:S.turn};S.own.montan="yolt"})()');E('__a.town("yolt","w")');shot();g.click('#tx');shot();shut();g.click('#mp');shot();print('ошибки',er);assert not er;b.close()

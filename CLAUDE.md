@@ -18,11 +18,11 @@
 Из корня, сначала `python3 -m http.server 8123 &`:
 
     node src/rules.test.js && node src/battle.test.js
-    for t in tale teach logic siege save screens start turn monkey; do python3 src/$t.py; done
+    for t in tale teach ease logic siege save screens start turn monkey; do python3 src/$t.py; done
     python3 src/screens.py 1280 800 && python3 src/teach.py 844 390
     TALE=1 python3 src/monkey.py 1 60 1
 
-Меняешь числа боя или соперников: `node src/sim.js 20 96` (около трёх минут), дома должны выигрывать примерно поровну. Двадцати партий мало, разброс до 10%: для вывода нужно четыре прогона по 40 с разными `SEED`.
+Меняешь числа боя, цены или соперников: `node src/crown.js 40 144 ai` (меньше минуты; ещё `idle` и `home`), корона должна побеждать в 60-75% партий и гибнуть в 20-30%. Партии без сюжета: `node src/sim.js 20 96`. Двадцати партий мало, разброс до 10%: для вывода нужно четыре прогона по 40 с разными `SEED`.
 Меняешь вид: сними экран на 390x844 и 1280x800 и посмотри глазами.
 
 ## Публикация
