@@ -43,6 +43,12 @@ with P() as p:
     c=ctx(on=0);g=page(c);assert mem(g) is None;c.close();assert len(got)==n
     c=ctx();g=page(c,'#free');assert 'games' not in mem(g);c.close()
     c=ctx();c.route('**/tally.js*',lambda r:r.abort());g=page(c);g.evaluate('__a.over()');assert mem(g) is None and g.evaluate('__a.S().turn')==0;c.close()
+    # внутри Telegram: метка, свой телефон по startapp=me, окно развёрнуто и не закрывается от движения вниз
+    T='#tgWebAppData=user%3DIvan&tgWebAppVersion=8.0&tgWebAppPlatform=android'
+    c=ctx();c.add_init_script("window.TG=[];window.TelegramWebviewProxy={postEvent:(t,d)=>TG.push([t,JSON.parse(d)])}");g=page(c,T);t=mem(g);assert t['from']=='telegram' and 'Ivan' not in json.dumps(t),t
+    assert g.evaluate('TG')==[['web_app_ready',{}],['web_app_expand',{}],['web_app_setup_swipe_behavior',{'allow_vertical_swipe':False}]];c.close()
+    c=ctx();g=page(c,'?tgWebAppStartParam=miorg'+T);assert mem(g)['from']=='miorg';c.close()
+    n=len(got);c=ctx();g=page(c,'?tgWebAppStartParam=me'+T);assert mem(g) is None and len(got)==n;c.close()
     assert not er,er
     json.dump(got,open('/tmp/tally.json','w'));print('посылок',len(got),got[-1]);subprocess.run(['node','src/tally.test.js','/tmp/tally.json','/tmp/tally.html'],check=True)
     g=b.new_page(viewport={'width':390,'height':844});g.goto('file:///tmp/tally.html');g.screenshot(path='/tmp/tally.png',full_page=True);b.close()
