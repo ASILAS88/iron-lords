@@ -32,5 +32,7 @@ const o2 = start(), c0 = { ...o2.T.yolt }; o2.v = 2; for (const h of R.HOUSES) {
 /* походы: до срока на города короны не идут, без сюжета походов нет вовсе */
 { const T = R.newGame(W, 1); let z = 9; T.rnd = () => (z = z * 16807 % 2147483647) / 2147483647; for (let m = 0; m < 40; m++) { if (m) R.tick(T, W); R.carts(T, W); if (m === 3) R.swear(T); for (const h of R.REBELS) for (const e of R.aiMonth(T, W, h)) assert(!(m < R.TALE.siege && e.t === 'fight' && e.r.castle && e.r.was === 'yolt' && !e.r.win), 'ранний приступ'), assert(!(T.turn < R.TALE.siege && T.T[h].aim && T.own[T.T[h].aim[0]] === 'yolt'), 'ранний поход'); }
   const F = start(); F.rnd = () => .5; for (let m = 0; m < 6; m++) for (const h of R.HOUSES) { for (const e of R.aiMonth(F, W, h)); assert.equal(F.T[h].aim, null); } }
+/* год: партия начинается в марте YEAR, начатая с прежнего года переезжает */
+{ const T = R.newGame(W, 1); assert.deepEqual([T.yr, T.m], [R.YEAR, 2]); T.rnd = () => .5; for (let i = 0; i < 10; i++) R.tick(T, W); assert.deepEqual([T.yr, T.m], [R.YEAR + 1, 0]); T.yr = 630; assert.equal(R.lift(T).yr, R.YEAR + 1); }
 console.log('округа Йольта:', Object.keys(R.AREA).filter(k => R.AREA[k] === 'yolt').join(' ')); for (const h of R.HOUSES) { const i = R.income(start(), h); console.log(h.padEnd(7), 'золото', i.go, 'бронза', i.br, 'лошади', i.ho, 'руда', i.ore, 'округа', Object.keys(R.AREA).filter(k => R.AREA[k] === h).join(' ')); }
 console.log('всё сходится');

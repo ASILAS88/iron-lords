@@ -101,9 +101,12 @@ function build(S, c, b) { if (!canBuild(S, c, b)) return false; pay(S.T[S.own[c]
 const wallOf = (S, c) => BT.wall + BT.wallUp * S.gar[c].b.wall;
 const forges = (S, h) => Object.keys(S.own).filter(k => k[0] === 'f' && S.own[k] === h);
 
+const YEAR = 643;   // год начала партии, решение автора
 const SAVE = 3;   // номер вида сохранений: увеличить, если старые партии с новыми правилами не дружат
 /* партии прежних видов. С третьего вида плавильни нет: за построенную возвращаем цену */
 function lift(t) {
+  /* партии, начатые с 629-го, переезжают на новый год: он считается от начала */
+  if (t?.turn >= 0) t.yr = YEAR + Math.floor((t.turn + 2) / 12);
   /* имя в старой партии могло устареть: берём из списка */
   for (const r of [...t?.units || [], ...(t?.units || []).flatMap(u => u.rag || []), ...HOUSES.flatMap(c => t?.gar?.[c]?.rag || [])]) if (RAG[r.i]) r.n = RAG[r.i][0];
   if (t?.v === 1) lift1(t); if (t?.v !== 2) return t; t.v = 3;
@@ -119,7 +122,7 @@ function lift1(t) {
   return t;
 }
 function newGame(W, tale) {
-  const S = { v: SAVE, m: 2, yr: 629, turn: 0, own: {}, ore: {}, units: [], T: {}, n: 0, gar: {}, siege: {}, carts: [], fallen: [], pool: [], hurt: [], jobs: {} };
+  const S = { v: SAVE, m: 2, yr: YEAR, turn: 0, own: {}, ore: {}, units: [], T: {}, n: 0, gar: {}, siege: {}, carts: [], fallen: [], pool: [], hurt: [], jobs: {} };
   /* свои сёла, рудник и кузница с первого дня, остальное ничьё */
   for (const k in W.OWN) S.own[k] = W.OWN[k] && ('mfv'.includes(k[0]) || RU.gift.includes(k)) ? W.OWN[k] : null;
   for (const h of HOUSES) { S.own[h] = h; S.gar[h] = { n: 'Гарнизон', none: 1, castle: h, mil: RU.town[h], lvl: 1, gear: gear0(), w: ['sword', 0], arr: 0, men: { sp: 3, ar: 3, cv: 0 }, rag: [], store: [], b: { wall: 0, go: 0, br: 0, ho: 0 }, built: -1 }; S.T[h] = { ag: 3, go: 16, br: 8, ho: 6, acc: { go: 0, br: 0, ho: 0 }, bless: 0, idle: 0, sore: {} }; }
@@ -440,4 +443,4 @@ function* aiMonth(S, W, h) {
   }
   t.idle = gained ? 0 : Math.min(8, t.idle + 1); if (S.turn % 6 === 0) for (const q in t.sore) t.sore[q] = Math.max(0, t.sore[q] - 1);
 }
-if (typeof module !== 'undefined') module.exports = { TALE, REBELS, stray, slay, pair, calm, pacts, swear, AREA, areas, lift, build, canBuild, nextUp, forge, melt, forges, wallOf, learn, SAVE, RAG, seeker, RU, HOUSES, KIN, MIND, newGame, tick, carts, world, aiMonth, clash, seize, men, heads, worn, income, wage, forces, chance, might, at, maxMove, choose, metal, guard, castles, crew, assault, storm, keepers, siegeOf, rob, escort, homeAt, hire, hireRag, promote, wear };
+if (typeof module !== 'undefined') module.exports = { YEAR, TALE, REBELS, stray, slay, pair, calm, pacts, swear, AREA, areas, lift, build, canBuild, nextUp, forge, melt, forges, wallOf, learn, SAVE, RAG, seeker, RU, HOUSES, KIN, MIND, newGame, tick, carts, world, aiMonth, clash, seize, men, heads, worn, income, wage, forces, chance, might, at, maxMove, choose, metal, guard, castles, crew, assault, storm, keepers, siegeOf, rob, escort, homeAt, hire, hireRag, promote, wear };
