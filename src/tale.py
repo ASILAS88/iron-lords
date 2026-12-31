@@ -32,7 +32,7 @@ with P() as p:
         if E('!!__a.P()'):g.click('#rd')
     print('месяцев до Монтана',m+1);assert m<=4;shot();f0=E('[__a.S().gar.yolt.castle,__a.units.filter(u=>u.lord==="yolt").length,__a.g.go]');go=E('__a.S().T.montan.go');g.click('#k1')
     assert 'присягнул' in T('#tale') and E('__a.own.montan')=='yolt' and E('__a.units.filter(u=>u.lord==="yolt").length')==f0[1]+1 and E('__a.g.go')==f0[2]+go;shot();g.click('#tn');assert 'отказались' in T('#tale');shot();g.click('#tn');shot(1500)
-    assert not E('Object.values(__a.own).includes("montan")||__a.S().carts.some(c=>c.h==="montan")');g.click('#mp');E('__a.S().tale.war["berm+khon"]=99');g.click('#atl .x');g.click('#mp');shot();assert 'Корона' in T('#ai') and 'Хонстан, Бермиды, Веонис' in T('#ai');g.click('#atl .x')
+    assert not E('Object.values(__a.own).includes("montan")||__a.S().carts.some(c=>c.h==="montan")');g.click('#mp');E('__a.S().tale.war["berm+khon"]=99');g.click('#atl .x');g.click('#mp');shot();assert 'Кинон' in T('#ai') and 'Хонстан, Бермиды, Веонис' in T('#ai');g.click('#atl .x')
     # месяцы идут, партия переживает перезагрузку
     for _ in range(6):g.click('#end');wait()
     s0=E('JSON.stringify(__a.S().tale)');g.wait_for_timeout(600);load();g.click('#s1');g.wait_for_timeout(800);assert E('JSON.stringify(__a.S().tale)')==s0 and T('#tale')==''
