@@ -134,7 +134,7 @@ function newGame(W, tale) {
   U('ve', id('Веден'), 'montan', gear0(1), ['axe', 1], 10, 12, 4, [R('Дагмар', gear0(1)), R('Хольт')]);
   U('sg', id('Сигрен'), 'khon', gear0(1, 0, 1), ['spear', 1], 8, 7, 11, [R('Арвент'), R('Вилен')]);
   U('ar', id('Хелих'), 'berm', gear0(1), ['sword', 1], 10, 9, 7, [R('Мерис', gear0(1)), R('Каллен')]);
-  U('to', id('Торсен'), 'veon', gear0(0, 1), ['spear', 1], 14, 7, 5, [R('Гейрен'), R('Ротар')]);
+  U('to', id('Арвет'), 'veon', gear0(0, 1), ['spear', 1], 14, 7, 5, [R('Гейрен'), R('Ротар')]);
   const busy = new Set(S.units.flatMap(u => [u.i, ...u.rag.map(r => r.i)])); S.pool = RAG.map((r, i) => ({ i, lvl: 1, xp: 0 })).filter(r => !busy.has(r.i)).sort(() => (S.rnd || Math.random)() - .5);
   if (tale) S.tale = { s: 1, war: {}, truce: {}, seen: [] };
   return S;

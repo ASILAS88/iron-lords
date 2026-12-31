@@ -56,7 +56,7 @@ with P() as p:
     assert E('__a.S().T.berm.dead')
     # последний город: взятие, казнь, победа
     assert E(PUT,['veon',1])==4;E(HIT,'veon');g.click('#k1');wait()
-    for w in('Веонис взят','У Торсена не осталось','снова под одной короной'):t=T('#tale');assert w in t,t;g.click('#tn');g.wait_for_timeout(300)
+    for w in('Веонис взят','У Арвета не осталось','снова под одной короной'):t=T('#tale');assert w in t,t;g.click('#tn');g.wait_for_timeout(300)
     shot();assert 'Пентия твоя' in T('#card');g.click('#ag');assert 'Агнестию' in T('#tale');g.click('#tz');assert T('#tale')==''
     # поражение
     E('(()=>{const S=__a.S();S.own.yolt="khon";__a.over()})()');assert 'потерян' in T('#tale');g.click('#tn');assert 'Корона пала' in T('#card')
