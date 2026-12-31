@@ -48,11 +48,11 @@ with P() as p:
     E("""()=>{const S=__a.S();for(const h of['khon','berm','veon']){const L=S.units.filter(u=>u.lord===h),k=L.find(u=>u.i<5)||L[0];for(const u of L)if(u!==k){S.pool.push({i:u.i,lvl:1,xp:0},...u.rag.map(r=>({i:r.i,lvl:1,xp:0})));S.units.splice(S.units.indexOf(u),1)}}}""")
     # Сигрен сидел в городе: город и казнь сразу
     assert E(PUT,['khon',1])==2;E(HIT,'khon');g.click('#k1');wait();t=T('#tale');print(t[:90]);assert 'Хонстан взят' in t and 'в городе не было' not in t;g.click('#tn');t=T('#tale');print(t);assert 'У Сигрена не осталось' in t and 'Король велел' in t;shot();g.click('#tn');g.wait_for_timeout(200);assert E('__a.S().T.khon.dead&&!__a.busy()')
-    # Арвис был в поле: бродит без замка, ходит, потом добит
-    assert E(PUT,['berm',0])==3;E(HIT,'berm');g.click('#k1');wait();t=T('#tale');print(t);assert 'Арвиса в городе не было' in t and 'добей' in t;shot();g.click('#tn');g.wait_for_timeout(200);assert not E('__a.S().T.berm.dead') and E('__a.units.some(u=>u.lord==="berm"&&u.wild)')
+    # Хелих был в поле: бродит без замка, ходит, потом добит
+    assert E(PUT,['berm',0])==3;E(HIT,'berm');g.click('#k1');wait();t=T('#tale');print(t);assert 'Хелиха в городе не было' in t and 'добей' in t;shot();g.click('#tn');g.wait_for_timeout(200);assert not E('__a.S().T.berm.dead') and E('__a.units.some(u=>u.lord==="berm"&&u.wild)')
     E('__a.bag(__a.units.find(u=>u.i===3))');assert 'Феодал без замка' in T('#inv');g.click('#inv .x');g.click('#mp');assert 'обить войско без замка: Бермиды' in T('#ai'),T('#ai');shot();g.click('#atl .x')
-    p0=E('(u=>[u.x,u.z])(__a.units.find(u=>u.i===3))');rest();rest();u=E('(u=>u&&[u.x,u.z])(__a.units.find(u=>u.i===3))');print('Арвис шёл',p0,'→',u)
-    if u:E("()=>{const u=__a.sel(),e=__a.units.find(u=>u.i===3);u.rest=e.rest=-1;u.men={sp:300,ar:300,cv:200};e.men={sp:3,ar:2,cv:0};[u.x,u.z]=__a.free(e.x,e.z,1);__a.meet(e)}");g.click('#k1');wait();t=T('#tale');print(t);assert 'У Арвиса не осталось' in t;g.click('#tn');g.wait_for_timeout(200)
+    p0=E('(u=>[u.x,u.z])(__a.units.find(u=>u.i===3))');rest();rest();u=E('(u=>u&&[u.x,u.z])(__a.units.find(u=>u.i===3))');print('Хелих шёл',p0,'→',u)
+    if u:E("()=>{const u=__a.sel(),e=__a.units.find(u=>u.i===3);u.rest=e.rest=-1;u.men={sp:300,ar:300,cv:200};e.men={sp:3,ar:2,cv:0};[u.x,u.z]=__a.free(e.x,e.z,1);__a.meet(e)}");g.click('#k1');wait();t=T('#tale');print(t);assert 'У Хелиха не осталось' in t;g.click('#tn');g.wait_for_timeout(200)
     assert E('__a.S().T.berm.dead')
     # последний город: взятие, казнь, победа
     assert E(PUT,['veon',1])==4;E(HIT,'veon');g.click('#k1');wait()

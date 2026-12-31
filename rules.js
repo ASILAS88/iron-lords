@@ -104,6 +104,8 @@ const forges = (S, h) => Object.keys(S.own).filter(k => k[0] === 'f' && S.own[k]
 const SAVE = 3;   // номер вида сохранений: увеличить, если старые партии с новыми правилами не дружат
 /* партии прежних видов. С третьего вида плавильни нет: за построенную возвращаем цену */
 function lift(t) {
+  /* имя в старой партии могло устареть: берём из списка */
+  for (const r of [...t?.units || [], ...(t?.units || []).flatMap(u => u.rag || []), ...HOUSES.flatMap(c => t?.gar?.[c]?.rag || [])]) if (RAG[r.i]) r.n = RAG[r.i][0];
   if (t?.v === 1) lift1(t); if (t?.v !== 2) return t; t.v = 3;
   for (const c of HOUSES) { const b = t.gar[c].b, T = t.T[t.own[c]]; for (let l = b.ag || 0; l > 0; l--) { const p = [{ go: 18, br: 12 }, { go: 28, br: 20 }][l - 1]; T.go += p.go; T.br += p.br; } delete b.ag; }
   for (const h of HOUSES) delete t.T[h].acc.ag; return t;
@@ -128,7 +130,7 @@ function newGame(W, tale) {
   U('ky', id('Кьяргир'), 'yolt', gear0(1), ['sword', 1], 11, 11, 4, [R('Аскел', gear0(1)), R('Торвин')]);
   U('ve', id('Веден'), 'montan', gear0(1), ['axe', 1], 10, 12, 4, [R('Дагмар', gear0(1)), R('Хольт')]);
   U('sg', id('Сигрен'), 'khon', gear0(1, 0, 1), ['spear', 1], 8, 7, 11, [R('Арвент'), R('Вилен')]);
-  U('ar', id('Арвис'), 'berm', gear0(1), ['sword', 1], 10, 9, 7, [R('Мерис', gear0(1)), R('Каллен')]);
+  U('ar', id('Хелих'), 'berm', gear0(1), ['sword', 1], 10, 9, 7, [R('Мерис', gear0(1)), R('Каллен')]);
   U('to', id('Торсен'), 'veon', gear0(0, 1), ['spear', 1], 14, 7, 5, [R('Гейрен'), R('Ротар')]);
   const busy = new Set(S.units.flatMap(u => [u.i, ...u.rag.map(r => r.i)])); S.pool = RAG.map((r, i) => ({ i, lvl: 1, xp: 0 })).filter(r => !busy.has(r.i)).sort(() => (S.rnd || Math.random)() - .5);
   if (tale) S.tale = { s: 1, war: {}, truce: {}, seen: [] };

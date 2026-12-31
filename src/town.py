@@ -41,7 +41,7 @@ for i,k in enumerate(HULL):
     for s in(1,2,3):Image.fromarray(cv2.cvtColor(season(k,s),cv2.COLOR_BGR2RGB)).save(f'{OUT}city/{i}_{s}.webp',quality=74,method=6)
 # гербы: у всех шести один контур, фон листа убираем по нему
 C=cv2.imread(A+'crests.jpg');cells=[C[y*416:(y+1)*416,x*416:(x+1)*416] for y in(0,1) for x in(0,1,2)]
-# волк Кинонов и орёл Арвисов нарисованы кодом (art/wolf.svg, eagle.svg, снимок в PNG рядом): старый знак закрываем досками шестого щита, перекрашенными в цвет дома
+# волк Кинонов нарисован кодом (art/wolf.svg, снимок в PNG рядом; орёл eagle.svg пробовали для Бермид, автор вернул парусник): старый знак закрываем досками шестого щита, перекрашенными в цвет дома
 IN=np.zeros((416,416),np.uint8);cv2.fillPoly(IN,[np.array([(207,66),(262,92),(332,102),(328,196),(306,262),(262,318),(207,354),(152,318),(108,262),(86,196),(82,102),(152,92)])],1);IN=soft(IN,3)[...,None]
 def sign(i,name):
     c=cells[i].astype(np.float32);w=cells[5].astype(np.float32);l=cv2.cvtColor(w/255,cv2.COLOR_BGR2GRAY);l/=np.median(l[110:300,120:300]);col=np.median(c[115:190,92:122].reshape(-1,3),0)
@@ -52,7 +52,7 @@ def edge(c):
 M=(sum(edge(c).astype(int) for c in cells)>=3).astype(np.uint8)
 M=np.maximum(M,M[:,::-1]);pt=cv2.findNonZero(M).reshape(-1,2);pt=pt[pt[:,1]>=int(M.any(1).argmax())+46];h=np.zeros_like(M);cv2.fillConvexPoly(h,cv2.convexHull(pt),1);M=np.maximum(M,h)      # бока ровные
 ys,xs=np.where(M);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;print('щит',x0,x1,y0,y1);al=(soft(cv2.erode(M,np.ones((3,3),np.uint8)),1)*255).astype(np.uint8)
-sign(0,'wolf');sign(3,'eagle')
+sign(0,'wolf')
 T=Image.new('RGBA',(6*120,144))
 for i,c in enumerate(cells):T.paste(Image.fromarray(np.dstack([cv2.cvtColor(np.clip(c.astype(float)*1.18,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB),al])[y0:y1,x0:x1]).resize((120,144),Image.LANCZOS),(i*120,0))
 T.save(OUT+'crest.webp',quality=84,method=6)
