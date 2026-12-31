@@ -17,8 +17,8 @@
 
 Из корня, сначала `python3 -m http.server 8123 &`:
 
-    node src/rules.test.js && node src/battle.test.js
-    for t in tale teach ease logic siege save screens start turn monkey; do python3 src/$t.py; done
+    node src/rules.test.js && node src/battle.test.js && node src/tally.test.js
+    for t in tale teach ease logic siege save screens start turn tally monkey; do python3 src/$t.py; done
     python3 src/screens.py 1280 800 && python3 src/teach.py 844 390
     TALE=1 python3 src/monkey.py 1 60 1
 
