@@ -5,7 +5,7 @@
    Сломаться игра из-за счётчика не должна: всё в try, страница зовёт его через window.tally?.() */
 function tally() {}
 {
-  const TO = window.TALLY || '', KEY = 'ironlords-tally', STEP = 5, IDLE = 6e4;   // window.TALLY подставляет только проверка src/tally.py
+  const TO = window.TALLY || 'https://script.google.com/macros/s/AKfycbwhNG68Mv7BGrr5V57sJLg-kRViosommieUDNtXwA8oYnwvo2ysMT-ukS9n76e8gbdHSg/exec', KEY = 'ironlords-tally', STEP = 5, IDLE = 6e4;   // window.TALLY подставляет только проверка src/tally.py
   try {
     /* внутри Telegram адрес получает хвост #tgWebApp…; метка из ссылки t.me/бот?startapp=слово лежит в tgWebAppStartParam. Имя и номер из Telegram не берём */
     const ask = new URLSearchParams(location.search), tg = /tgWebApp/.test(location.hash), word = ask.get('tgWebAppStartParam') || ask.get('from') || '';
